@@ -32,7 +32,7 @@ function Inicio() {
   })
 
   
-  // Tenta sincronizar produtos com a API Flask (http://localhost:5000/api/produtos)
+  // Sincroniza os produtos com a API Flask.
   useEffect(() => {
     let montado = true
 
