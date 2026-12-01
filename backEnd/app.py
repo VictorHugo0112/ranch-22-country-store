@@ -4,13 +4,13 @@ import hashlib
 from datetime import datetime
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
-from flask import g, abort
+from flask import abort
 from itsdangerous import URLSafeTimedSerializer, BadSignature
 from werkzeug.security import generate_password_hash, check_password_hash
 from hmac import compare_digest
 
-DATABASE_URL = os.getenv('DATABASE_URL') or os.getenv('POSTGRES_URL')
-CLOUD = bool(os.getenv('VERCEL') or DATABASE_URL)
+CLOUD = bool(os.getenv('VERCEL'))
+BLOB_CONFIGURED = bool(os.getenv('BLOB_STORE_ID') or os.getenv('BLOB_READ_WRITE_TOKEN'))
 
 # Caminhos principais do projeto
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -23,7 +23,13 @@ app = Flask(
     static_url_path=''
 )
 
-app.secret_key = os.environ.get('FLASK_SECRET_KEY') or DATABASE_URL or os.urandom(32)
+app.secret_key = (
+    os.environ.get('FLASK_SECRET_KEY')
+    or os.environ.get('ADMIN_PASSWORD')
+    or os.environ.get('USER_SEED_JSON')
+    or os.environ.get('BLOB_READ_WRITE_TOKEN')
+    or os.urandom(32)
+)
 CORS(app, resources={r"/api/*": {"origins": "*"}})
 
 # Arquivos TXT que funcionam como banco de dados
@@ -42,42 +48,18 @@ def hash_senha(senha):
 def ler_arquivo_json(caminho):
     """Lê uma lista de dados de um arquivo TXT no formato JSON."""
     if CLOUD:
-        if not DATABASE_URL:
-            if request.method != 'GET':
-                abort(503, description='Configure DATABASE_URL para salvar dados.')
-            if os.path.basename(caminho) == 'produtos.txt':
-                with open(os.path.join(os.path.dirname(__file__), 'produtos.txt'), encoding='utf-8') as arquivo:
-                    return json.load(arquivo)
-            return []
-        import psycopg
-        if 'db' not in g:
-            g.db = psycopg.connect(DATABASE_URL, connect_timeout=8)
         chave = os.path.basename(caminho)
-        escrita = request.method in {'POST', 'PUT', 'DELETE'}
-        consulta = 'SELECT dados FROM ranch_documentos WHERE chave = %s'
-        if escrita:
-            consulta += ' FOR UPDATE'
-        # Inicializa as tabelas apenas na primeira chamada do deployment.
-        if not g.db.execute("SELECT to_regclass('ranch_documentos')").fetchone()[0]:
-            g.db.execute('SELECT pg_advisory_xact_lock(7220112)')
-            g.db.execute('CREATE TABLE IF NOT EXISTS ranch_documentos (chave text PRIMARY KEY, dados jsonb NOT NULL)')
-        registro = g.db.execute(consulta, (chave,)).fetchone()
-        if registro is None:
-            inicial = []
-            if chave == 'produtos.txt':
-                with open(os.path.join(os.path.dirname(__file__), chave), encoding='utf-8') as arquivo:
-                    inicial = json.load(arquivo)
-            if chave == 'usuarios.txt' and os.getenv('USER_SEED_JSON'):
-                inicial = json.loads(os.environ['USER_SEED_JSON'])
-            g.db.execute('INSERT INTO ranch_documentos VALUES (%s, %s::jsonb) ON CONFLICT DO NOTHING',
-                         (chave, json.dumps(inicial)))
-            registro = g.db.execute(consulta, (chave,)).fetchone()
-        if chave == 'usuarios.txt' and not registro[0] and os.getenv('USER_SEED_JSON'):
-            inicial = json.loads(os.environ['USER_SEED_JSON'])
-            g.db.execute('UPDATE ranch_documentos SET dados = %s::jsonb WHERE chave = %s',
-                         (json.dumps(inicial), chave))
-            return inicial
-        return registro[0]
+        if BLOB_CONFIGURED:
+            from vercel.blob import sync as blob
+            try:
+                resultado = blob.get_blob(chave, access='private')
+                return json.loads(resultado.body)
+            except blob.BlobNotFoundError:
+                pass
+        if chave == 'produtos.txt':
+            with open(os.path.join(os.path.dirname(__file__), chave), encoding='utf-8') as arquivo:
+                return json.load(arquivo)
+        return json.loads(os.getenv('USER_SEED_JSON', '[]'))
     if not os.path.exists(caminho):
         with open(caminho, 'w', encoding='utf-8') as f:
             json.dump([], f, ensure_ascii=False, indent=2)
@@ -94,10 +76,19 @@ def ler_arquivo_json(caminho):
 
 
 def salvar_arquivo_json(caminho, dados):
-    """Persiste a coleção na mesma transação usada para leitura."""
+    """Salva a lista em TXT local ou em um Blob privado persistente."""
     if CLOUD:
-        g.db.execute('UPDATE ranch_documentos SET dados = %s::jsonb WHERE chave = %s',
-                     (json.dumps(dados), os.path.basename(caminho)))
+        if not BLOB_CONFIGURED:
+            abort(503, description='Conecte um Blob privado ao backend para salvar dados.')
+        from vercel.blob import sync as blob
+        blob.put_blob(
+            os.path.basename(caminho),
+            json.dumps(dados, ensure_ascii=False, indent=2).encode('utf-8'),
+            access='private',
+            content_type='text/plain; charset=utf-8',
+            allow_overwrite=True,
+            cache_control_max_age=0,
+        )
         return
     with open(caminho, 'w', encoding='utf-8') as f:
         json.dump(dados, f, ensure_ascii=False, indent=2)
@@ -128,17 +119,6 @@ def gerar_proximo_id(lista):
             maior_id = item_id
     return maior_id + 1
 
-
-@app.after_request
-def confirmar_transacao(resposta):
-    if 'db' in g and resposta.status_code < 400:
-        g.db.commit()
-    return resposta
-
-@app.teardown_request
-def fechar_transacao(erro):
-    if 'db' in g:
-        g.db.close()
 
 @app.before_request
 def proteger_catalogo():
