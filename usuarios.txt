@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "nome": "Cliente Demonstração",
+    "email": "cliente@ranch22.com.br",
+    "senha_hash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+    "tipo": "cliente",
+    "criado_em": "2026-11-16T19:00:00Z"
+  },
+  {
+    "id": 2,
+    "nome": "Peao do Trecho",
+    "email": "peao@ranch22.com.br",
+    "senha_hash": "e4897e30bd8f51c69988657dbfe2037bfd5a8a1889aa8fe1634a32bda5104057",
+    "tipo": "cliente",
+    "criado_em": "2026-11-16T22:49:24.882290Z"
+  },
+  {
+    "id": 3,
+    "nome": "antonio",
+    "email": "admin@ranch22.com.br",
+    "senha_hash": "ef797c8118f02dfb649607dd5d3f8c7623048c9c063d532cc95c5ed7a898a64f",
+    "tipo": "admin",
+    "criado_em": "2026-11-22T18:03:27.163Z"
+  }
+]   
