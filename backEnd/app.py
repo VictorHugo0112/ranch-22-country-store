@@ -67,9 +67,16 @@ def ler_arquivo_json(caminho):
             if chave == 'produtos.txt':
                 with open(os.path.join(os.path.dirname(__file__), chave), encoding='utf-8') as arquivo:
                     inicial = json.load(arquivo)
+            if chave == 'usuarios.txt' and os.getenv('USER_SEED_JSON'):
+                inicial = json.loads(os.environ['USER_SEED_JSON'])
             g.db.execute('INSERT INTO ranch_documentos VALUES (%s, %s::jsonb) ON CONFLICT DO NOTHING',
                          (chave, json.dumps(inicial)))
             registro = g.db.execute(consulta, (chave,)).fetchone()
+        if chave == 'usuarios.txt' and not registro[0] and os.getenv('USER_SEED_JSON'):
+            inicial = json.loads(os.environ['USER_SEED_JSON'])
+            g.db.execute('UPDATE ranch_documentos SET dados = %s::jsonb WHERE chave = %s',
+                         (json.dumps(inicial), chave))
+            return inicial
         return registro[0]
     if not os.path.exists(caminho):
         with open(caminho, 'w', encoding='utf-8') as f:
@@ -320,14 +327,18 @@ def api_login():
     if not usuario_encontrado:
         return jsonify({'erro': 'Usuário não existe.'}), 401
 
+    usuario_resposta = {
+        'id': usuario_encontrado['id'],
+        'nome': usuario_encontrado['nome'],
+        'email': usuario_encontrado['email'],
+        'tipo': usuario_encontrado.get('tipo', 'cliente')
+    }
+    if usuario_resposta['tipo'] == 'admin':
+        usuario_resposta['token'] = URLSafeTimedSerializer(app.secret_key, salt='catalogo').dumps('admin')
+
     return jsonify({
         'sucesso': True,
-        'usuario': {
-            'id': usuario_encontrado['id'],
-            'nome': usuario_encontrado['nome'],
-            'email': usuario_encontrado['email'],
-            'tipo': usuario_encontrado.get('tipo', 'cliente')
-        }
+        'usuario': usuario_resposta
     }), 200
 
 
