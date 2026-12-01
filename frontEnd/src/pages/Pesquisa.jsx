@@ -1,3 +1,4 @@
+import { API_BASE } from '../utils/api'
 import { categoriasProduto } from '../data/produtos'
 import { useState, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
@@ -12,7 +13,7 @@ function Pesquisa() {
   const [carregando, setCarregando] = useState(true)
 
   useEffect(() => {
-    fetch('http://localhost:5000/api/produtos')
+    fetch(API_BASE + '/api/produtos')
       .then((res) => res.json())
       .then((dados) => {
         if (Array.isArray(dados)) {

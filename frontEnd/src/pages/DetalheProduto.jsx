@@ -1,3 +1,4 @@
+import { API_BASE } from '../utils/api'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import useCarrinho from '../context/useCarrinho'
@@ -25,7 +26,7 @@ export default function DetalheProduto() {
       setTamanho('')
       setAdicionado(false)
       try {
-        const resposta = await fetch('http://localhost:5000/api/produtos', { signal: controller.signal })
+        const resposta = await fetch(API_BASE + '/api/produtos', { signal: controller.signal })
         if (!resposta.ok) throw new Error()
         const catalogo = await resposta.json()
         const item = catalogo.find(p => String(p.id) === id)

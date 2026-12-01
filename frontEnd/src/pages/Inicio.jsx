@@ -1,3 +1,4 @@
+import { API_BASE } from '../utils/api'
 import { categoriasProduto } from '../data/produtos'
 import { useState, useEffect } from 'react'
 import { 
@@ -37,7 +38,7 @@ function Inicio() {
 
     async function buscarProdutosBackend() {
       try {
-        const resposta = await fetch('http://localhost:5000/api/produtos', {
+        const resposta = await fetch(API_BASE + '/api/produtos', {
           headers: { 'Accept': 'application/json' }
         })
         if (!resposta.ok) throw new Error()

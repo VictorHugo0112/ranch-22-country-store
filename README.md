@@ -74,3 +74,7 @@ Projeto integrador 17.11/
 ---
 
 
+
+## Front-end na Vercel
+
+Importe o repositório, selecione a pasta `frontEnd` e o preset Vite. Configure `VITE_API_URL` com a URL HTTPS do backend Flask. O backend usa arquivos TXT e precisa de hospedagem com armazenamento persistente.

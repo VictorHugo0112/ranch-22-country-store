@@ -1,3 +1,4 @@
+import { API_BASE } from '../utils/api'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import CardProduto from '../components/CardProduto'
@@ -15,7 +16,7 @@ export default function CatalogoDepartamento({ id }) {
     const controller = new AbortController()
     async function carregar() {
       try {
-        const resposta = await fetch('http://localhost:5000/api/produtos?categoria=' + id, { signal: controller.signal })
+        const resposta = await fetch(API_BASE + '/api/produtos?categoria=' + id, { signal: controller.signal })
         if (!resposta.ok) throw new Error()
         const dados = await resposta.json()
         setProdutos(dados.filter(p => categoriasProduto(p).includes(id)))

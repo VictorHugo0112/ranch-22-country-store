@@ -1,9 +1,10 @@
+import { API_BASE } from '../utils/api'
 import { categoriasProduto, CATEGORIAS_LOJA } from '../data/produtos'
 import { useState, useEffect } from 'react'
 import { NavLink } from 'react-router-dom'
 import './CadastrarProduto.css'
 
-const API_PRODUTOS = 'http://localhost:5000/api/produtos'
+const API_PRODUTOS = API_BASE + '/api/produtos'
 const IMAGEM_FALLBACK = '/static/img/produtos/bota-dgo.jpg'
 
 const opcoesCategoria = [
@@ -50,7 +51,7 @@ function CadastrarProduto() {
         setProdutos(dados)
       }
     } catch {
-      setMensagemErro('Não foi possível conectar ao servidor Flask (http://localhost:5000).')
+      setMensagemErro('Não foi possível conectar ao servidor da loja.')
     } finally {
       setCarregandoLista(false)
     }
@@ -77,7 +78,7 @@ function CadastrarProduto() {
         }
       })
       .catch(() => {
-        setMensagemErro('Não foi possível conectar ao servidor Flask (http://localhost:5000).')
+        setMensagemErro('Não foi possível conectar ao servidor da loja.')
       })
       .finally(() => {
         setCarregandoLista(false)
@@ -160,7 +161,7 @@ function CadastrarProduto() {
         setMensagemErro(dados.erro || 'Ocorreu um erro ao salvar o produto.')
       }
     } catch {
-      setMensagemErro('Não foi possível conectar ao servidor Flask (http://localhost:5000).')
+      setMensagemErro('Não foi possível conectar ao servidor da loja.')
     } finally {
       setCarregando(false)
     }

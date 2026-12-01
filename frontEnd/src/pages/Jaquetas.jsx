@@ -1,3 +1,4 @@
+import { API_BASE } from '../utils/api'
 import { categoriasProduto } from '../data/produtos'
 import { useEffect, useState } from 'react'
 import CardProduto from '../components/CardProduto'
@@ -11,7 +12,7 @@ export default function Jaquetas() {
 
     async function carregarJaquetas() {
       try {
-        const resposta = await fetch('http://localhost:5000/api/produtos?categoria=jaquetas', {
+        const resposta = await fetch(API_BASE + '/api/produtos?categoria=jaquetas', {
           signal: controller.signal
         })
         if (!resposta.ok) throw new Error()

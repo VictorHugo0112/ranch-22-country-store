@@ -1,3 +1,4 @@
+import { API_BASE } from '../utils/api'
 import { useState, useEffect } from 'react'
 import CardProduto from '../components/CardProduto'
 
@@ -6,7 +7,7 @@ function Chapeus() {
   const [carregando, setCarregando] = useState(true)
 
   useEffect(() => {
-    fetch('http://localhost:5000/api/produtos?categoria=chapeus')
+    fetch(API_BASE + '/api/produtos?categoria=chapeus')
       .then(res => res.json())
       .then(dados => {
         setProdutos(dados)

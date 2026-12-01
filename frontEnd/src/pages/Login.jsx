@@ -1,3 +1,4 @@
+import { API_BASE } from '../utils/api'
 import { useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { FaEye, FaEyeSlash } from 'react-icons/fa'
@@ -51,7 +52,7 @@ function Login() {
     setMensagem({ tipo: '', texto: '' })
 
     try {
-      const resposta = await fetch('http://localhost:5000/api/login', {
+      const resposta = await fetch(API_BASE + '/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim(), senha: senha.trim() })
@@ -65,7 +66,7 @@ function Login() {
         setMensagem({ tipo: 'erro', texto: dados.erro || 'Usuário não existe.' })
       }
     } catch {
-      setMensagem({ tipo: 'erro', texto: 'Não foi possível conectar ao servidor Flask (http://localhost:5000).' })
+      setMensagem({ tipo: 'erro', texto: 'Não foi possível conectar ao servidor da loja.' })
     } finally {
       setCarregando(false)
     }
@@ -91,7 +92,7 @@ function Login() {
     setMensagem({ tipo: '', texto: '' })
 
     try {
-      const resposta = await fetch('http://localhost:5000/api/cadastro', {
+      const resposta = await fetch(API_BASE + '/api/cadastro', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -109,7 +110,7 @@ function Login() {
         setMensagem({ tipo: 'erro', texto: dados.erro || 'Erro ao cadastrar usuário.' })
       }
     } catch {
-      setMensagem({ tipo: 'erro', texto: 'Não foi possível conectar ao servidor Flask (http://localhost:5000).' })
+      setMensagem({ tipo: 'erro', texto: 'Não foi possível conectar ao servidor da loja.' })
     } finally {
       setCarregando(false)
     }
