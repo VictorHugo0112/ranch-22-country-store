@@ -43,7 +43,12 @@ def ler_arquivo_json(caminho):
     """Lê uma lista de dados de um arquivo TXT no formato JSON."""
     if CLOUD:
         if not DATABASE_URL:
-            abort(503, description='Configure DATABASE_URL no backend.')
+            if request.method != 'GET':
+                abort(503, description='Configure DATABASE_URL para salvar dados.')
+            if os.path.basename(caminho) == 'produtos.txt':
+                with open(os.path.join(os.path.dirname(__file__), 'produtos.txt'), encoding='utf-8') as arquivo:
+                    return json.load(arquivo)
+            return []
         import psycopg
         if 'db' not in g:
             g.db = psycopg.connect(DATABASE_URL, connect_timeout=8)
