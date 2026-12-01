@@ -144,7 +144,7 @@ function CadastrarProduto() {
     try {
       const resposta = await fetch(url, {
         method,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (usuario?.token || '') },
         body: JSON.stringify(payload),
       })
       const dados = await resposta.json()
@@ -172,7 +172,7 @@ function CadastrarProduto() {
     setMensagemErro('')
 
     try {
-      const resposta = await fetch(`${API_PRODUTOS}/${produto.id}`, { method: 'DELETE' })
+      const resposta = await fetch(`${API_PRODUTOS}/${produto.id}`, { method: 'DELETE', headers: { Authorization: 'Bearer ' + (usuario?.token || '') } })
       const dados = await resposta.json()
 
       if (resposta.ok) {

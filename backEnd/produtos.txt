@@ -1,0 +1,14 @@
+[
+  {
+    "id": 1,
+    "nome": "Bota DGO Couro Legítimo",
+    "destaque": true,
+    "preco": "R$ 900,00",
+    "categoria": "botas",
+    "categorias": [
+      "botas"
+    ],
+    "imagem": "/static/img/produtos/bota-dgo.jpg",
+    "descricao": "Bota artesanal em couro bovino legítimo, solado blaqueado e conforto extremo para rodeios e lida."
+  }
+]

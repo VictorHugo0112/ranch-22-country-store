@@ -1,0 +1,10 @@
+{
+  "services": {
+    "frontend": { "root": "frontEnd", "framework": "vite" },
+    "backend": { "root": "backEnd", "framework": "flask", "entrypoint": "app:app" }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "backend" } },
+    { "source": "/(.*)", "destination": { "service": "frontend" } }
+  ]
+}
